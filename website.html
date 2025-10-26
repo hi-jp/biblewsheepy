@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bíblia Diária</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .mascot-bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .streak-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        
+        .verse-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div class="min-h-full bg-gradient-to-br from-blue-50 to-blue-100"><!-- Header -->
+   <header class="bg-white shadow-sm border-b-2 border-blue-200">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3"><!-- Mascote -->
+       <div class="mascot-bounce">
+        <div class="w-12 h-12 bg-blue-400 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg">
+         🐑
+        </div>
+       </div>
+       <div>
+        <h1 id="app-title" class="text-2xl font-bold text-blue-800">Bíblia Diária</h1>
+        <p class="text-blue-600 text-sm">com <span id="mascot-name" class="font-semibold">Sheepy</span></p>
+       </div>
+      </div><!-- Streak Counter -->
+      <div class="text-center">
+       <div id="streak-display" class="bg-blue-500 text-white px-4 py-2 rounded-full font-bold text-lg streak-glow">
+        🔥 <span id="streak-count">0</span>
+       </div>
+       <p class="text-blue-600 text-xs mt-1">dias seguidos</p>
+      </div>
+     </div>
+    </div>
+   </header>
+   <main class="max-w-4xl mx-auto px-4 py-6"><!-- Daily Goal -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 border-2 border-blue-200">
+     <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold text-blue-800">Meta de Hoje</h2>
+      <div class="text-2xl">
+       🎯
+      </div>
+     </div>
+     <p id="daily-goal" class="text-blue-700 text-lg">1 capítulo por dia</p>
+     <div class="mt-4">
+      <div class="bg-blue-100 rounded-full h-3">
+       <div id="progress-bar" class="bg-blue-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <p class="text-blue-600 text-sm mt-2">Progresso de hoje: <span id="progress-text">0%</span></p>
+     </div>
+    </div><!-- Reading Mode Tabs -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 border-2 border-blue-200">
+     <div class="flex space-x-4 mb-6"><button id="random-tab" class="tab-button active bg-blue-500 text-white px-4 py-2 rounded-lg font-semibold transition-colors"> 🎲 Versículo Aleatório </button> <button id="bible-tab" class="tab-button bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-semibold transition-colors hover:bg-blue-200"> 📖 Ler Bíblia Completa </button>
+     </div><!-- Random Verse Mode -->
+     <div id="random-mode" class="reading-mode">
+      <div id="bible-content" class="space-y-4">
+       <div class="text-center py-8">
+        <div class="text-6xl mb-4">
+         📚
+        </div>
+        <p class="text-blue-600">Clique em "Gerar Versículo" para começar sua leitura!</p>
+       </div>
+      </div>
+      <div class="mt-6 flex justify-center"><button id="random-verse-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"> 🎲 Gerar Versículo </button>
+      </div>
+     </div><!-- Bible Reading Mode -->
+     <div id="bible-mode" class="reading-mode" style="display: none;"><!-- Testament Selection -->
+      <div class="mb-8">
+       <h3 class="text-lg font-bold text-blue-800 mb-4 flex items-center">📚 Escolher Testamento</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><button id="old-testament-btn" class="testament-btn bg-blue-500 text-white p-4 rounded-xl font-semibold transition-all hover:shadow-lg transform hover:scale-105">
+         <div class="text-2xl mb-2">
+          📜
+         </div>
+         <div>
+          Antigo Testamento
+         </div>
+         <div class="text-sm opacity-90 mt-1">
+          39 livros
+         </div></button> <button id="new-testament-btn" class="testament-btn bg-blue-100 text-blue-700 p-4 rounded-xl font-semibold transition-all hover:bg-blue-200 hover:shadow-lg transform hover:scale-105">
+         <div class="text-2xl mb-2">
+          ✝️
+         </div>
+         <div>
+          Novo Testamento
+         </div>
+         <div class="text-sm opacity-90 mt-1">
+          27 livros
+         </div></button>
+       </div>
+      </div><!-- Book Selection -->
+      <div class="mb-8">
+       <h3 class="text-lg font-bold text-blue-800 mb-4 flex items-center">📖 Selecionar Livro</h3>
+       <div id="books-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"><!-- Books will be populated here -->
+       </div>
+      </div><!-- Chapter Selection -->
+      <div id="chapter-section" class="mb-6" style="display: none;">
+       <h3 class="text-lg font-bold text-blue-800 mb-4 flex items-center">📄 Escolher Capítulo</h3>
+       <div class="flex items-center justify-between mb-4"><button id="prev-chapter" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center space-x-2" disabled> <span>←</span> <span>Anterior</span> </button>
+        <div id="current-book-info" class="text-center">
+         <div id="current-book-name" class="font-bold text-blue-800 text-lg"></div>
+         <div id="current-chapter-info" class="text-blue-600 text-sm"></div>
+        </div><button id="next-chapter" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center space-x-2" disabled> <span>Próximo</span> <span>→</span> </button>
+       </div>
+       <div id="chapters-grid" class="grid grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2"><!-- Chapters will be populated here -->
+       </div>
+      </div><!-- Chapter Content -->
+      <div id="chapter-content" class="space-y-4">
+       <div class="text-center py-8">
+        <div class="text-6xl mb-4">
+         📖
+        </div>
+        <p class="text-blue-600">Selecione um livro e capítulo para começar a leitura!</p>
+       </div>
+      </div>
+     </div>
+     <div id="reading-controls" class="mt-6 flex justify-center space-x-4" style="display: none;"><button id="mark-read-btn" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"> ✅ Marcar como Lido </button>
+     </div>
+    </div><!-- Reading History -->
+    <div class="bg-white rounded-xl shadow-lg p-6 border-2 border-blue-200">
+     <h2 class="text-xl font-bold text-blue-800 mb-4">Histórico de Leitura</h2>
+     <div id="reading-history" class="space-y-3">
+      <div class="text-center py-4 text-blue-600">
+       Nenhuma leitura registrada ainda. Comece hoje! 🌟
+      </div>
+     </div>
+    </div><!-- API Status -->
+    <div class="mt-6 bg-green-50 border-2 border-green-200 rounded-xl p-4">
+     <div class="flex items-start space-x-3">
+      <div class="w-10 h-10 bg-green-400 rounded-full flex items-center justify-center text-white text-lg flex-shrink-0">
+       ✅
+      </div>
+      <div>
+       <p class="text-green-800 font-semibold mb-2">Bíblia Digital Ativa!</p>
+       <div class="text-green-700 text-sm space-y-2">
+        <p><strong>🌐 Fonte:</strong> Bible-API.com</p>
+        <p><strong>📖 Versão:</strong> Almeida Revista e Atualizada</p>
+        <p><strong>🔓 Acesso:</strong> Gratuito, sem necessidade de login</p>
+        <p><strong>🇧🇷 Idioma:</strong> Português</p>
+        <p class="text-xs text-green-600 mt-2">💡 Bíblia completa em português disponível!</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Mascot Encouragement -->
+    <div id="mascot-message" class="mt-6 bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+     <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 bg-blue-400 rounded-full flex items-center justify-center text-white text-lg">
+       🐑
+      </div>
+      <div>
+       <p class="text-blue-800 font-semibold">Sheepy diz:</p>
+       <p id="encouragement-text" class="text-blue-700">"Que bom te ver aqui! Vamos começar nossa jornada de leitura bíblica juntos! 📖✨"</p>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+        // Complete Bible structure - Portuguese
+        const bibleBooks = {
+            "Antigo Testamento": [
+                { name: "Gênesis", chapters: 50 },
+                { name: "Êxodo", chapters: 40 },
+                { name: "Levítico", chapters: 27 },
+                { name: "Números", chapters: 36 },
+                { name: "Deuteronômio", chapters: 34 },
+                { name: "Josué", chapters: 24 },
+                { name: "Juízes", chapters: 21 },
+                { name: "Rute", chapters: 4 },
+                { name: "1 Samuel", chapters: 31 },
+                { name: "2 Samuel", chapters: 24 },
+                { name: "1 Reis", chapters: 22 },
+                { name: "2 Reis", chapters: 25 },
+                { name: "1 Crônicas", chapters: 29 },
+                { name: "2 Crônicas", chapters: 36 },
+                { name: "Esdras", chapters: 10 },
+                { name: "Neemias", chapters: 13 },
+                { name: "Ester", chapters: 10 },
+                { name: "Jó", chapters: 42 },
+                { name: "Salmos", chapters: 150 },
+                { name: "Provérbios", chapters: 31 },
+                { name: "Eclesiastes", chapters: 12 },
+                { name: "Cantares", chapters: 8 },
+                { name: "Isaías", chapters: 66 },
+                { name: "Jeremias", chapters: 52 },
+                { name: "Lamentações", chapters: 5 },
+                { name: "Ezequiel", chapters: 48 },
+                { name: "Daniel", chapters: 12 },
+                { name: "Oséias", chapters: 14 },
+                { name: "Joel", chapters: 3 },
+                { name: "Amós", chapters: 9 },
+                { name: "Obadias", chapters: 1 },
+                { name: "Jonas", chapters: 4 },
+                { name: "Miquéias", chapters: 7 },
+                { name: "Naum", chapters: 3 },
+                { name: "Habacuque", chapters: 3 },
+                { name: "Sofonias", chapters: 3 },
+                { name: "Ageu", chapters: 2 },
+                { name: "Zacarias", chapters: 14 },
+                { name: "Malaquias", chapters: 4 }
+            ],
+            "Novo Testamento": [
+                { name: "Mateus", chapters: 28 },
+                { name: "Marcos", chapters: 16 },
+                { name: "Lucas", chapters: 24 },
+                { name: "João", chapters: 21 },
+                { name: "Atos", chapters: 28 },
+                { name: "Romanos", chapters: 16 },
+                { name: "1 Coríntios", chapters: 16 },
+                { name: "2 Coríntios", chapters: 13 },
+                { name: "Gálatas", chapters: 6 },
+                { name: "Efésios", chapters: 6 },
+                { name: "Filipenses", chapters: 4 },
+                { name: "Colossenses", chapters: 4 },
+                { name: "1 Tessalonicenses", chapters: 5 },
+                { name: "2 Tessalonicenses", chapters: 3 },
+                { name: "1 Timóteo", chapters: 6 },
+                { name: "2 Timóteo", chapters: 4 },
+                { name: "Tito", chapters: 3 },
+                { name: "Filemom", chapters: 1 },
+                { name: "Hebreus", chapters: 13 },
+                { name: "Tiago", chapters: 5 },
+                { name: "1 Pedro", chapters: 5 },
+                { name: "2 Pedro", chapters: 3 },
+                { name: "1 João", chapters: 5 },
+                { name: "2 João", chapters: 1 },
+                { name: "3 João", chapters: 1 },
+                { name: "Judas", chapters: 1 },
+                { name: "Apocalipse", chapters: 22 }
+            ]
+        };
+
+        // Bible API Configuration - Portuguese Bible API
+        const BIBLE_API_BASE = 'https://bible-api.com';
+        const BIBLE_VERSION = 'almeida'; // Almeida version (Portuguese)
+
+        // Sample verses for random feature (fallback) - Famous Portuguese verses
+        const fallbackVerses = [
+            { book: "João", chapter: 3, verse: 16, text: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna." },
+            { book: "Salmos", chapter: 23, verse: 1, text: "O Senhor é o meu pastor; nada me faltará." },
+            { book: "Filipenses", chapter: 4, verse: 13, text: "Posso todas as coisas naquele que me fortalece." },
+            { book: "Romanos", chapter: 8, verse: 28, text: "E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus." },
+            { book: "Provérbios", chapter: 3, verse: 5, text: "Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento." },
+            { book: "Isaías", chapter: 40, verse: 31, text: "Mas os que esperam no Senhor renovarão as suas forças; subirão com asas como águias." }
+        ];
+
+        // Configuration
+        const defaultConfig = {
+            app_title: "Bíblia Diária",
+            mascot_name: "Sheepy",
+            daily_goal: "1 capítulo por dia",
+            primary_color: "#3b82f6",
+            surface_color: "#ffffff",
+            text_color: "#1e40af",
+            accent_color: "#60a5fa",
+            background_color: "#eff6ff"
+        };
+
+        let currentReadings = [];
+        let currentStreak = 0;
+        let todayProgress = 0;
+        let currentVerse = null;
+        let currentTestament = "Antigo Testamento";
+        let currentBook = null;
+        let currentChapter = 1;
+        let readingMode = "random";
+
+        // Data SDK Handler
+        const dataHandler = {
+            onDataChanged(data) {
+                currentReadings = data;
+                updateStreak();
+                updateHistory();
+                updateProgress();
+                updateMascotMessage();
+            }
+        };
+
+        // Element SDK Implementation
+        async function onConfigChange(config) {
+            const appTitle = config.app_title || defaultConfig.app_title;
+            const mascotName = config.mascot_name || defaultConfig.mascot_name;
+            const dailyGoal = config.daily_goal || defaultConfig.daily_goal;
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+
+            document.getElementById('app-title').textContent = appTitle;
+            document.getElementById('mascot-name').textContent = mascotName;
+            document.getElementById('daily-goal').textContent = dailyGoal;
+
+            // Apply colors
+            document.body.style.background = `linear-gradient(to bottom right, ${backgroundColor}, ${accentColor})`;
+            
+            const headers = document.querySelectorAll('h1, h2');
+            headers.forEach(h => h.style.color = textColor);
+            
+            const surfaces = document.querySelectorAll('.bg-white');
+            surfaces.forEach(s => s.style.backgroundColor = surfaceColor);
+            
+            const primaryButtons = document.querySelectorAll('.bg-blue-500');
+            primaryButtons.forEach(b => b.style.backgroundColor = primaryColor);
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || defaultConfig.primary_color,
+                        set: (value) => {
+                            config.primary_color = value;
+                            window.elementSdk.setConfig({ primary_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            config.surface_color = value;
+                            window.elementSdk.setConfig({ surface_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            config.accent_color = value;
+                            window.elementSdk.setConfig({ accent_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["app_title", config.app_title || defaultConfig.app_title],
+                ["mascot_name", config.mascot_name || defaultConfig.mascot_name],
+                ["daily_goal", config.daily_goal || defaultConfig.daily_goal]
+            ]);
+        }
+
+        // Initialize SDKs
+        async function initializeApp() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+        }
+
+        // API Functions - Bible API
+        async function fetchFromAPI(book, chapter) {
+            try {
+                const url = `${BIBLE_API_BASE}/${book}+${chapter}?translation=${BIBLE_VERSION}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    console.warn(`API responded with status ${response.status}`);
+                    return null;
+                }
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.warn('Erro na conexão com a API:', error.message);
+                return null;
+            }
+        }
+
+        // Get random verse from API
+        async function getRandomVerse() {
+            try {
+                // Lista de passagens populares em português
+                const popularVerses = [
+                    { book: "john", chapter: 3, verse: 16 },
+                    { book: "psalms", chapter: 23, verse: 1 },
+                    { book: "philippians", chapter: 4, verse: 13 },
+                    { book: "romans", chapter: 8, verse: 28 },
+                    { book: "proverbs", chapter: 3, verse: 5 },
+                    { book: "isaiah", chapter: 40, verse: 31 },
+                    { book: "jeremiah", chapter: 29, verse: 11 },
+                    { book: "matthew", chapter: 28, verse: 19 }
+                ];
+                
+                const randomVerse = popularVerses[Math.floor(Math.random() * popularVerses.length)];
+                
+                // Buscar da API em português
+                const chapterData = await fetchFromAPI(randomVerse.book, randomVerse.chapter);
+                
+                if (chapterData && chapterData.verses) {
+                    const verse = chapterData.verses.find(v => v.verse === randomVerse.verse);
+                    if (verse) {
+                        return {
+                            book: chapterData.reference.split(' ')[0],
+                            chapter: randomVerse.chapter,
+                            verse: randomVerse.verse,
+                            text: verse.text,
+                            version: 'Almeida (Português)'
+                        };
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching random verse:', error);
+            }
+            
+            // Fallback to local verses
+            return fallbackVerses[Math.floor(Math.random() * fallbackVerses.length)];
+        }
+
+        // Fetch chapter content from API
+        async function fetchChapterContent(bookName, chapterNum) {
+            try {
+                // Converter nome do livro para inglês para a API
+                const bookMap = {
+                    "Gênesis": "genesis", "Êxodo": "exodus", "Levítico": "leviticus", "Números": "numbers",
+                    "Deuteronômio": "deuteronomy", "Josué": "joshua", "Juízes": "judges", "Rute": "ruth",
+                    "1 Samuel": "1samuel", "2 Samuel": "2samuel", "1 Reis": "1kings", "2 Reis": "2kings",
+                    "1 Crônicas": "1chronicles", "2 Crônicas": "2chronicles", "Esdras": "ezra",
+                    "Neemias": "nehemiah", "Ester": "esther", "Jó": "job", "Salmos": "psalms",
+                    "Provérbios": "proverbs", "Eclesiastes": "ecclesiastes", "Cantares": "songofsolomon",
+                    "Isaías": "isaiah", "Jeremias": "jeremiah", "Lamentações": "lamentations",
+                    "Ezequiel": "ezekiel", "Daniel": "daniel", "Oséias": "hosea", "Joel": "joel",
+                    "Amós": "amos", "Obadias": "obadiah", "Jonas": "jonah", "Miquéias": "micah",
+                    "Naum": "nahum", "Habacuque": "habakkuk", "Sofonias": "zephaniah", "Ageu": "haggai",
+                    "Zacarias": "zechariah", "Malaquias": "malachi", "Mateus": "matthew",
+                    "Marcos": "mark", "Lucas": "luke", "João": "john", "Atos": "acts",
+                    "Romanos": "romans", "1 Coríntios": "1corinthians", "2 Coríntios": "2corinthians",
+                    "Gálatas": "galatians", "Efésios": "ephesians", "Filipenses": "philippians",
+                    "Colossenses": "colossians", "1 Tessalonicenses": "1thessalonians",
+                    "2 Tessalonicenses": "2thessalonians", "1 Timóteo": "1timothy",
+                    "2 Timóteo": "2timothy", "Tito": "titus", "Filemom": "philemon",
+                    "Hebreus": "hebrews", "Tiago": "james", "1 Pedro": "1peter", "2 Pedro": "2peter",
+                    "1 João": "1john", "2 João": "2john", "3 João": "3john", "Judas": "jude",
+                    "Apocalipse": "revelation"
+                };
+                
+                const apiBookCode = bookMap[bookName];
+                if (!apiBookCode) return null;
+                
+                const chapterData = await fetchFromAPI(apiBookCode, chapterNum);
+                
+                if (chapterData && chapterData.verses) {
+                    return {
+                        verses: chapterData.verses.map(verse => ({
+                            number: verse.verse,
+                            text: verse.text
+                        })),
+                        version: 'Almeida (Português)'
+                    };
+                }
+                
+                return null;
+            } catch (error) {
+                console.error('Error fetching chapter:', error);
+                return null;
+            }
+        }
+
+        // Display verse
+        function displayVerse(verse) {
+            const content = document.getElementById('bible-content');
+            const versionInfo = verse.version ? `<p class="text-blue-600 text-sm mt-2">${verse.version}</p>` : '';
+            
+            content.innerHTML = `
+                <div class="verse-fade-in">
+                    <div class="text-center mb-4">
+                        <h3 class="text-2xl font-bold text-blue-800">${verse.book} ${verse.chapter}:${verse.verse}</h3>
+                        ${versionInfo}
+                    </div>
+                    <blockquote class="text-lg text-blue-900 italic text-center leading-relaxed border-l-4 border-blue-400 pl-6 py-4">
+                        "${verse.text}"
+                    </blockquote>
+                </div>
+            `;
+            document.getElementById('reading-controls').style.display = 'flex';
+        }
+
+        // Switch reading modes
+        function switchMode(mode) {
+            readingMode = mode;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-500', 'text-white');
+                btn.classList.add('bg-blue-100', 'text-blue-700');
+            });
+            
+            if (mode === 'random') {
+                document.getElementById('random-tab').classList.add('active', 'bg-blue-500', 'text-white');
+                document.getElementById('random-tab').classList.remove('bg-blue-100', 'text-blue-700');
+                document.getElementById('random-mode').style.display = 'block';
+                document.getElementById('bible-mode').style.display = 'none';
+            } else {
+                document.getElementById('bible-tab').classList.add('active', 'bg-blue-500', 'text-white');
+                document.getElementById('bible-tab').classList.remove('bg-blue-100', 'text-blue-700');
+                document.getElementById('random-mode').style.display = 'none';
+                document.getElementById('bible-mode').style.display = 'block';
+            }
+            
+            document.getElementById('reading-controls').style.display = 'none';
+        }
+
+        // Switch testament
+        function switchTestament(testament) {
+            currentTestament = testament;
+            
+            // Update testament buttons
+            document.querySelectorAll('.testament-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-500', 'text-white');
+                btn.classList.add('bg-blue-100', 'text-blue-700');
+            });
+            
+            if (testament === 'Antigo Testamento') {
+                document.getElementById('old-testament-btn').classList.add('bg-blue-500', 'text-white');
+                document.getElementById('old-testament-btn').classList.remove('bg-blue-100', 'text-blue-700');
+            } else {
+                document.getElementById('new-testament-btn').classList.add('bg-blue-500', 'text-white');
+                document.getElementById('new-testament-btn').classList.remove('bg-blue-100', 'text-blue-700');
+            }
+            
+            populateBooks();
+        }
+
+        // Populate books grid
+        function populateBooks() {
+            const booksGrid = document.getElementById('books-grid');
+            booksGrid.innerHTML = '';
+            
+            bibleBooks[currentTestament].forEach(book => {
+                const bookButton = document.createElement('button');
+                bookButton.className = 'book-btn bg-white border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 p-3 rounded-lg text-center transition-all transform hover:scale-105 shadow-sm hover:shadow-md';
+                bookButton.innerHTML = `
+                    <div class="font-semibold text-blue-800 text-sm">${book.name}</div>
+                    <div class="text-blue-600 text-xs mt-1">${book.chapters} cap.</div>
+                `;
+                bookButton.addEventListener('click', () => selectBook(book));
+                booksGrid.appendChild(bookButton);
+            });
+            
+            // Hide chapter section
+            document.getElementById('chapter-section').style.display = 'none';
+            currentBook = null;
+        }
+
+        // Select book and populate chapters
+        function selectBook(book) {
+            currentBook = book;
+            currentChapter = 1;
+            
+            // Update book info
+            document.getElementById('current-book-name').textContent = book.name;
+            document.getElementById('current-chapter-info').textContent = `${book.chapters} capítulos disponíveis`;
+            
+            // Show chapter section
+            document.getElementById('chapter-section').style.display = 'block';
+            
+            // Populate chapters grid
+            populateChapters();
+            updateChapterNavigation();
+            
+            // Highlight selected book
+            document.querySelectorAll('.book-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-100');
+                btn.classList.add('border-blue-200', 'bg-white');
+            });
+            event.target.closest('.book-btn').classList.remove('border-blue-200', 'bg-white');
+            event.target.closest('.book-btn').classList.add('border-blue-500', 'bg-blue-100');
+        }
+
+        // Populate chapters grid
+        function populateChapters() {
+            if (!currentBook) return;
+            
+            const chaptersGrid = document.getElementById('chapters-grid');
+            chaptersGrid.innerHTML = '';
+            
+            for (let i = 1; i <= currentBook.chapters; i++) {
+                const chapterButton = document.createElement('button');
+                chapterButton.className = 'chapter-btn bg-white border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 p-2 rounded-lg text-center transition-all transform hover:scale-105 shadow-sm hover:shadow-md';
+                chapterButton.innerHTML = `<div class="font-semibold text-blue-800 text-sm">${i}</div>`;
+                chapterButton.addEventListener('click', () => selectChapter(i));
+                chaptersGrid.appendChild(chapterButton);
+            }
+        }
+
+        // Select chapter
+        function selectChapter(chapterNum) {
+            currentChapter = chapterNum;
+            displayChapter(currentBook.name, currentChapter);
+            updateChapterNavigation();
+            
+            // Highlight selected chapter
+            document.querySelectorAll('.chapter-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-500', 'text-white');
+                btn.classList.add('border-blue-200', 'bg-white');
+                btn.querySelector('div').classList.remove('text-white');
+                btn.querySelector('div').classList.add('text-blue-800');
+            });
+            
+            const selectedBtn = document.querySelectorAll('.chapter-btn')[chapterNum - 1];
+            if (selectedBtn) {
+                selectedBtn.classList.remove('border-blue-200', 'bg-white');
+                selectedBtn.classList.add('border-blue-500', 'bg-blue-500', 'text-white');
+                selectedBtn.querySelector('div').classList.remove('text-blue-800');
+                selectedBtn.querySelector('div').classList.add('text-white');
+            }
+        }
+
+        // Update chapter navigation buttons
+        function updateChapterNavigation() {
+            const prevBtn = document.getElementById('prev-chapter');
+            const nextBtn = document.getElementById('next-chapter');
+            
+            if (!currentBook) {
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+                return;
+            }
+            
+            prevBtn.disabled = currentChapter <= 1;
+            nextBtn.disabled = currentChapter >= currentBook.chapters;
+        }
+
+        // Navigate chapters
+        function navigateChapter(direction) {
+            if (!currentBook) return;
+            
+            if (direction === 'prev' && currentChapter > 1) {
+                currentChapter--;
+            } else if (direction === 'next' && currentChapter < currentBook.chapters) {
+                currentChapter++;
+            }
+            
+            document.getElementById('chapter-select').value = currentChapter;
+            displayChapter(currentBook.name, currentChapter);
+            updateChapterNavigation();
+        }
+
+        // Display chapter content
+        async function displayChapter(bookName, chapterNum) {
+            const content = document.getElementById('chapter-content');
+            
+            // Show loading state
+            content.innerHTML = `
+                <div class="text-center py-8">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                    <p class="text-blue-600">Carregando ${bookName} ${chapterNum}...</p>
+                </div>
+            `;
+            
+            // Fetch chapter from API
+            const chapterData = await fetchChapterContent(bookName, chapterNum);
+            
+            if (chapterData && chapterData.verses && chapterData.verses.length > 0) {
+                // Display real Bible content
+                content.innerHTML = `
+                    <div class="verse-fade-in">
+                        <div class="text-center mb-6">
+                            <h3 class="text-3xl font-bold text-blue-800">${bookName} ${chapterNum}</h3>
+                            <p class="text-blue-600 mt-2">${currentTestament} • ${chapterData.verses.length} versículos</p>
+                            <p class="text-blue-500 text-sm mt-1">${chapterData.version}</p>
+                        </div>
+                        <div class="space-y-4">
+                            ${chapterData.verses.map(verse => `
+                                <div class="flex">
+                                    <span class="text-blue-500 font-bold mr-3 text-sm mt-1 min-w-[2rem]">${verse.number}</span>
+                                    <p class="text-blue-900 leading-relaxed">${verse.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <p class="text-blue-800 text-sm">
+                                📖 <strong>Versão:</strong> ${chapterData.version} • 
+                                <strong>Fonte:</strong> Bible-API.com
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                currentVerse = { 
+                    book: bookName, 
+                    chapter: chapterNum, 
+                    verse: 1, 
+                    text: `${bookName} ${chapterNum}` 
+                };
+            } else {
+                // Fallback content if API fails
+                content.innerHTML = `
+                    <div class="verse-fade-in">
+                        <div class="text-center mb-6">
+                            <h3 class="text-3xl font-bold text-blue-800">${bookName} ${chapterNum}</h3>
+                            <p class="text-blue-600 mt-2">${currentTestament}</p>
+                        </div>
+                        <div class="text-center py-8">
+                            <div class="text-4xl mb-4">📖</div>
+                            <p class="text-blue-700 mb-4">API temporariamente indisponível</p>
+                            <p class="text-blue-600 text-sm">Usando conteúdo de exemplo enquanto isso.</p>
+                        </div>
+                        <div class="space-y-4 mt-6">
+                            <div class="flex">
+                                <span class="text-blue-500 font-bold mr-3 text-sm mt-1 min-w-[2rem]">1</span>
+                                <p class="text-blue-900 leading-relaxed">Este é um exemplo do primeiro versículo de ${bookName} ${chapterNum}.</p>
+                            </div>
+                            <div class="flex">
+                                <span class="text-blue-500 font-bold mr-3 text-sm mt-1 min-w-[2rem]">2</span>
+                                <p class="text-blue-900 leading-relaxed">Aqui temos o segundo versículo com mais conteúdo bíblico de exemplo.</p>
+                            </div>
+                            <div class="flex">
+                                <span class="text-blue-500 font-bold mr-3 text-sm mt-1 min-w-[2rem]">3</span>
+                                <p class="text-blue-900 leading-relaxed">O terceiro versículo continua a narrativa com ensinamentos importantes.</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <p class="text-blue-800 text-sm">
+                                💡 <strong>Conteúdo de Exemplo:</strong> A Bíblia Digital está temporariamente indisponível. 
+                                O conteúdo real será carregado quando a conexão for restaurada.
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                currentVerse = { 
+                    book: bookName, 
+                    chapter: chapterNum, 
+                    verse: 1, 
+                    text: `${bookName} ${chapterNum}` 
+                };
+            }
+            
+            document.getElementById('reading-controls').style.display = 'flex';
+        }
+
+        // Update streak
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            
+            const todayReading = currentReadings.find(r => new Date(r.date).toDateString() === today && r.completed);
+            const yesterdayReading = currentReadings.find(r => new Date(r.date).toDateString() === yesterday && r.completed);
+            
+            if (todayReading) {
+                // Count consecutive days
+                let streak = 1;
+                let checkDate = new Date(Date.now() - 86400000);
+                
+                while (true) {
+                    const dayReading = currentReadings.find(r => 
+                        new Date(r.date).toDateString() === checkDate.toDateString() && r.completed
+                    );
+                    if (dayReading) {
+                        streak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+                
+                currentStreak = streak;
+            } else if (yesterdayReading) {
+                currentStreak = 1;
+            } else {
+                currentStreak = 0;
+            }
+            
+            document.getElementById('streak-count').textContent = currentStreak;
+        }
+
+        // Update progress
+        function updateProgress() {
+            const today = new Date().toDateString();
+            const todayReadings = currentReadings.filter(r => 
+                new Date(r.date).toDateString() === today && r.completed
+            );
+            
+            todayProgress = Math.min(100, todayReadings.length * 100);
+            document.getElementById('progress-bar').style.width = `${todayProgress}%`;
+            document.getElementById('progress-text').textContent = `${todayProgress}%`;
+        }
+
+        // Update history
+        function updateHistory() {
+            const historyContainer = document.getElementById('reading-history');
+            
+            if (currentReadings.length === 0) {
+                historyContainer.innerHTML = `
+                    <div class="text-center py-4 text-blue-600">
+                        Nenhuma leitura registrada ainda. Comece hoje! 🌟
+                    </div>
+                `;
+                return;
+            }
+            
+            const recentReadings = currentReadings
+                .filter(r => r.completed)
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            historyContainer.innerHTML = recentReadings.map(reading => `
+                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                    <div>
+                        <p class="font-semibold text-blue-800">${reading.book} ${reading.chapter}</p>
+                        <p class="text-blue-600 text-sm">${new Date(reading.date).toLocaleDateString('pt-BR')}</p>
+                    </div>
+                    <div class="text-green-500 text-xl">✅</div>
+                </div>
+            `).join('');
+        }
+
+        // Update mascot message
+        function updateMascotMessage() {
+            const messages = [
+                "Que bom te ver aqui! Vamos começar nossa jornada de leitura bíblica juntos! 📖✨",
+                `Parabéns! Você está há ${currentStreak} dias lendo a Bíblia! Continue assim! 🔥`,
+                "A Palavra de Deus é uma lâmpada para os seus pés! Continue lendo! 💡",
+                "Cada versículo é um tesouro. Que descoberta maravilhosa você fará hoje? 💎",
+                "Sua dedicação é inspiradora! Deus está orgulhoso de você! 🌟"
+            ];
+            
+            let messageIndex = 0;
+            if (currentStreak > 0) messageIndex = 1;
+            if (currentStreak > 7) messageIndex = 2;
+            if (currentStreak > 30) messageIndex = 3;
+            if (currentStreak > 100) messageIndex = 4;
+            
+            document.getElementById('encouragement-text').textContent = `"${messages[messageIndex]}"`;
+        }
+
+        // Mark as read
+        async function markAsRead() {
+            if (!currentVerse || !window.dataSdk) return;
+            
+            const today = new Date().toISOString();
+            const readingData = {
+                date: today,
+                book: currentVerse.book,
+                chapter: currentVerse.chapter,
+                verses_read: 1,
+                completed: true
+            };
+            
+            const button = document.getElementById('mark-read-btn');
+            button.disabled = true;
+            button.textContent = 'Salvando...';
+            
+            const result = await window.dataSdk.create(readingData);
+            
+            if (result.isOk) {
+                button.textContent = '✅ Lido!';
+                button.classList.remove('bg-green-500', 'hover:bg-green-600');
+                button.classList.add('bg-gray-400');
+                
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.textContent = '✅ Marcar como Lido';
+                    button.classList.remove('bg-gray-400');
+                    button.classList.add('bg-green-500', 'hover:bg-green-600');
+                }, 2000);
+            } else {
+                button.disabled = false;
+                button.textContent = '❌ Erro - Tente novamente';
+                button.classList.add('bg-red-500');
+                
+                setTimeout(() => {
+                    button.textContent = '✅ Marcar como Lido';
+                    button.classList.remove('bg-red-500');
+                }, 2000);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('random-verse-btn').addEventListener('click', async () => {
+            const button = document.getElementById('random-verse-btn');
+            button.disabled = true;
+            button.innerHTML = '<div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white mx-auto"></div>';
+            
+            try {
+                currentVerse = await getRandomVerse();
+                displayVerse(currentVerse);
+            } catch (error) {
+                console.error('Error getting random verse:', error);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '🎲 Gerar Versículo';
+            }
+        });
+
+        document.getElementById('mark-read-btn').addEventListener('click', markAsRead);
+
+        // Tab switching
+        document.getElementById('random-tab').addEventListener('click', () => switchMode('random'));
+        document.getElementById('bible-tab').addEventListener('click', () => switchMode('bible'));
+
+        // Testament switching
+        document.getElementById('old-testament-btn').addEventListener('click', () => switchTestament('Antigo Testamento'));
+        document.getElementById('new-testament-btn').addEventListener('click', () => switchTestament('Novo Testamento'));
+
+        // Chapter navigation
+        document.getElementById('prev-chapter').addEventListener('click', () => navigateChapter('prev'));
+        document.getElementById('next-chapter').addEventListener('click', () => navigateChapter('next'));
+
+        // Initialize app
+        initializeApp();
+        
+        // Initialize with Old Testament books
+        populateBooks();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'994a40c4372ae3cd',t:'MTc2MTQ4NDg0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
